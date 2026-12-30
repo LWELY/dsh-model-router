@@ -1,7 +1,9 @@
 /**
  * @fonlan/dsh-model-router client half: the plugin's own Settings page
- * (设置 → 侧栏「模型路由」) plus the model seat that merges the provider
- * switcher into DSH's composer model picker menu.
+ * (设置 → 侧栏「模型路由」), the model seat that merges the provider
+ * switcher into DSH's composer model picker menu, and the Models tab
+ * (对话区「模型」, formerly @fonlan/dsh-model-panel) that manages
+ * providers, model parameters and prefix-cache settings.
  *
  * The page registers into the settings.section slot, so it owns one entry in
  * the settings sidebar and renders in the panel content column; the page
@@ -17,6 +19,7 @@ import type {} from '@deepseek-ai/dsh-client-ui-model-selection/client'
 import { LOCALE_NS, zh, en } from './locales'
 import { makeSettingsSection } from './settings-section'
 import { registerModelRouterSeat } from './model-seat'
+import { registerModelPanel } from './model-panel'
 
 /** The settings sidebar entry this page owns (must stay stable). */
 const SECTION_ID = 'model-router'
@@ -79,4 +82,8 @@ export function apply(ctx: ClientContext): void {
   )
 
   registerModelRouterSeat(ctx)
+
+  // The Models management tab formerly shipped as @fonlan/dsh-model-panel.
+  // It is part of this client now and talks to this plugin's admin API.
+  registerModelPanel(ctx)
 }

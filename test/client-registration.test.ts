@@ -25,6 +25,7 @@ interface Registered {
   name: string
   id?: string
   priority?: number
+  label?: () => string
 }
 
 /** Services the dsh 0.1.7 client runtime provides to this plugin (from dsh.client.inject). */
@@ -84,6 +85,16 @@ describe('client registration', () => {
     const section = registered.find(entry => entry.name === 'settings.section')
     expect(section).toBeDefined()
     expect(section?.id).toBe('model-router')
+  })
+
+  it('registers the Models management view tab (merged from dsh-model-panel)', () => {
+    const { ctx, registered } = harness()
+    apply(ctx as never)
+
+    const view = registered.find(entry => entry.name === 'conversation.view')
+    expect(view).toBeDefined()
+    expect(view?.id).toBe('model-admin')
+    expect(typeof view?.label).toBe('function')
   })
 
   it('registers the composer model seat as well', () => {

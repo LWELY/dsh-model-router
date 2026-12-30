@@ -1,6 +1,6 @@
 # dsh-model-router
 
-**dsh-model-router** 是一个 [DSH](https://github.com/deepseek-ai/dsh) 插件，向 harness 注册一个虚拟模型提供商 `model-router`：它汇聚用户已添加的**所有**提供商及其模型（按 model id 严格归并），并在每次 LLM 请求发出时把请求实时路由到该模型**当前激活**的提供商。配套的设置卡片（设置 → 插件 → 插件配置 → 模型路由）支持按模型对提供商拖拽排序（供后续自动切换使用）与点击切换当前提供商；切换后全局立即生效——下一次发出的该模型请求即走新提供商。
+**dsh-model-router** 是一个 [DSH](https://github.com/deepseek-ai/dsh) 插件，向 harness 注册一个虚拟模型提供商 `model-router`：它汇聚用户已添加的**所有**提供商及其模型（按 model id 严格归并），并在每次 LLM 请求发出时把请求实时路由到该模型**当前激活**的提供商。配套的设置卡片（设置 → 插件 → 插件配置 → 模型路由）支持按模型对提供商拖拽排序（供后续自动切换使用）与点击切换当前提供商；切换后全局立即生效——下一次发出的该模型请求即走新提供商。从 0.5.0 起，对话区顶部的「模型」管理页也内置在本插件中（原独立插件 `@fonlan/dsh-model-panel` 已并入），不再需要单独安装。
 
 ## 功能
 
@@ -20,6 +20,7 @@
   - `model_admin_key`：写入/删除 API Key（经凭据 seam 只写，不回显密钥）；
   - `model_admin_temperature`：设置/清除模型采样温度（0–2），下一次请求生效；
   - `model_admin_select`：切换当前会话模型或新会话默认模型。
+- **内置「模型」页**：对话区顶部「模型」标签页（原 `@fonlan/dsh-model-panel`）提供供应商、模型、API Key、上下文窗口、温度、思考强度、前缀缓存与缓存键的管理界面；读写走本插件自己的 `/plugins/@fonlan/dsh-model-router/api/admin-*`，与设置卡片、模型管理工具共用同一份配置。
 - **温度、推理力度与缓存控制**：温度与推理力度保存在本插件配置里并应用到后续请求；每模型可配置 `prefixCache`、`cacheKey`、`cacheRetention`。`prefixCache` 控制兼容适配器的长缓存标记：Anthropic 原生路由使用其原生缓存，其他 OpenAI 兼容路由使用长保留并可由 `cacheKeys` 固定 `prompt_cache_key`。Gemini Responses 路由保留 pi-ai 的按会话缓存，不生成模型级固定 key。
 - **双语**：设置卡片文案中英双语，跟随界面语言。
 - **通用运行时**：核心路由逻辑与 UI 解耦——web profile 提供设置卡片与模型选择菜单内的提供商切换；CLI / headless profile 装上同样按配置路由（可直接手改 `settings.yaml` 的 `model-router:` 段）。
@@ -61,6 +62,8 @@ model-router:
 
 ## 安装
 
+> **从旧版升级**：0.5.0 起「模型」页已并入本插件。如果之前同时安装或启用了 `@fonlan/dsh-model-panel`，请先停用/移除它，避免两个 bundle 同时注册 `model-admin` 视图；停用后「模型」页仍由本插件提供，缓存键、温度和路由配置不会改变。
+
 ### 方式一：从 npm 发布包安装
 
 ```sh
@@ -96,5 +99,5 @@ MIT — 详见 [LICENSE](./LICENSE)。
 
 ## 兼容性
 
-- DSH `0.3.0-rc.1` / `0.4.0-alpha.1` 已验证；兼容声明还覆盖更早的 `0.1.x`–`0.3.x` 与 `0.4.0` 预发布系列。其他宿主版本请通过 `pnpm typecheck && pnpm test && pnpm build` 复核后使用。
+- DSH `0.3.0-rc.1` / `0.4.0-alpha.1` / `0.4.0-rc.1` 已验证；兼容声明还覆盖更早的 `0.1.x`–`0.3.x` 与 `0.4.0` 预发布系列。其他宿主版本请通过 `pnpm typecheck && pnpm test && pnpm build` 复核后使用。
 - `dsh-prompt-forge` 等其他提示词/压缩插件与本插件互不依赖；如同时使用，压缩导致的请求前缀变化仍可能影响缓存命中率。
