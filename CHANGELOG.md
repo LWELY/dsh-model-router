@@ -10,6 +10,7 @@
 - 将 `@fonlan/dsh-model-panel` 0.1.0 的对话区「模型」管理页并入本插件客户端；现在只安装 `@fonlan/dsh-model-router` 即可同时获得模型路由、缓存控制、模型管理工具和「模型」标签页。
 - 保留原 `/plugins/@fonlan/dsh-model-router/api/admin-*` 接口和 `model-admin` 视图 id；原 model-panel 的功能、样式与文案不变。
 - 不再需要单独安装 `@fonlan/dsh-model-panel`；旧的独立 bundle 请停用/卸载，避免重复注册 `model-admin`。
+- 独立的 `LWELY/dsh-model-panel` 仓库已删除（删除前保留 zip 备份）；后续「模型」页只在本仓库维护。
 - 客户端 bundle 增加 `immediately: true`，让「模型」页签随客户端一起注册。
 
 **验证**：服务端与客户端 `pnpm typecheck` 通过；vitest 5 个文件、69 项全部通过（新增「模型」页视图注册测试）；`tsc` 声明 + tsdown 双端构建成功。在 DSH Desktop 0.4.0-rc.1 上停用并卸载独立 `@fonlan/dsh-model-panel` 后真实重载页面：对话区「模型」页仍由本插件提供，显示 4 个供应商、8 个模型；页内刷新与 `admin-status` API 正常。
